@@ -79,8 +79,14 @@ def main():
 
         ws = wb[config.MASTER_SHEET]
         target_row = next_empty_row(ws, config.MS_MASTER_COL, config.FIRST_DATA_ROW)
-        ws[f"{config.MS_MASTER_COL}{target_row}"] = float(ms_value)
-        ws[f"{config.BAML_MASTER_COL}{target_row}"] = float(baml_value)
+
+        for col_letter, value in (
+            (config.MS_MASTER_COL, float(ms_value)),
+            (config.BAML_MASTER_COL, float(baml_value)),
+        ):
+            cell = ws[f"{col_letter}{target_row}"]
+            cell.value = value
+            cell.number_format = ws[f"{col_letter}{target_row - 1}"].number_format
 
         try:
             wb.save(config.MASTER_PATH)
