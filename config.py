@@ -15,6 +15,14 @@ BAML_FILENAME_GLOB = "83323.NewSMIMarginSummaryCSVReport.{date:%Y.%m.%d}.csv.*"
 BAML_ROW = 14
 BAML_COL = 11  # column K = CurrentDay (House Margin > Margin Requirement > Total)
 
+# --- NAV (fund administrator) ------------------------------------------------
+NAV_FOLDER = r"\\172.31.44.8\hsv\download\Outgoing"
+# Both the period range and the run timestamp in the filename vary, so match
+# on the fixed prefix and always take whichever matching file is newest.
+NAV_FILENAME_GLOB = "TWBMF_FormPfRor_for_*.csv"
+NAV_VALUE_COL = 2  # column B = Total NAV (Base); always use the file's LAST data row
+NAV_MASTER_COL = "C"
+
 # --- Master tracking workbook -------------------------------------------------
 # NOTE: confirm this is the exact file name/extension (.xlsx) on disk.
 MASTER_PATH = (

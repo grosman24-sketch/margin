@@ -1,7 +1,8 @@
 """
 Pulls the previous business day's initial margin requirement from the
-Morgan Stanley and Bank of America daily reports and appends them to the
-Significant Margin Increase Tracking Document.
+Morgan Stanley and Bank of America daily reports, plus the latest NAV from
+the fund administrator, and appends them to the Significant Margin Increase
+Tracking Document.
 
 Run daily at 9am on business days via Windows Task Scheduler.
 Configuration is in CONFIG.py (same folder) - edit paths/rows there, not here.
@@ -37,6 +38,13 @@ def read_csv_cell(path: str, row: int, col: int) -> str:
     return rows[row - 1][col - 1]
 
 
+def read_last_csv_row_cell(path: str, col: int) -> str:
+    """col is 1-indexed. Returns that column's value from the last non-blank row."""
+    with open(path, newline="", encoding="utf-8-sig") as f:
+        rows = [r for r in csv.reader(f) if any(cell.strip() for cell in r)]
+    return rows[-1][col - 1]
+
+
 def find_one_file(folder: str, pattern: str) -> str:
     matches = glob.glob(os.path.join(folder, pattern))
     if not matches:
@@ -44,6 +52,14 @@ def find_one_file(folder: str, pattern: str) -> str:
     if len(matches) > 1:
         raise RuntimeError(f"Multiple files matched '{pattern}' in {folder}: {matches}")
     return matches[0]
+
+
+def find_latest_file(folder: str, pattern: str) -> str:
+    """Like find_one_file, but when several files match, takes the most recently modified."""
+    matches = glob.glob(os.path.join(folder, pattern))
+    if not matches:
+        raise FileNotFoundError(f"No file matching '{pattern}' in {folder}")
+    return max(matches, key=os.path.getmtime)
 
 
 def next_empty_row(ws, col_letter: str, start_row: int) -> int:
@@ -72,6 +88,9 @@ def main():
         baml_path = find_one_file(config.BAML_FOLDER, baml_pattern)
         baml_value = read_csv_cell(baml_path, config.BAML_ROW, config.BAML_COL)
 
+        nav_path = find_latest_file(config.NAV_FOLDER, config.NAV_FILENAME_GLOB)
+        nav_value = read_last_csv_row_cell(nav_path, config.NAV_VALUE_COL)
+
         try:
             wb = openpyxl.load_workbook(config.MASTER_PATH)
         except PermissionError:
@@ -83,6 +102,7 @@ def main():
         for col_letter, value in (
             (config.MS_MASTER_COL, float(ms_value)),
             (config.BAML_MASTER_COL, float(baml_value)),
+            (config.NAV_MASTER_COL, float(nav_value)),
         ):
             cell = ws[f"{col_letter}{target_row}"]
             cell.value = value
@@ -95,7 +115,8 @@ def main():
 
         logging.info(
             f"Success: row {target_row} - MS={ms_value} (from {os.path.basename(ms_path)}), "
-            f"BAML={baml_value} (from {os.path.basename(baml_path)})"
+            f"BAML={baml_value} (from {os.path.basename(baml_path)}), "
+            f"NAV={nav_value} (from {os.path.basename(nav_path)})"
         )
 
     except Exception as e:

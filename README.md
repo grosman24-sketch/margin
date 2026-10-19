@@ -6,16 +6,21 @@ Stanley and Bank of America daily reports and appends the two values to the
 
 - Morgan Stanley: `TB-RTM054AX.YYYYMMDD.csv`, cell G2 (House Requirement, Current) -> master column F
 - Bank of America: `83323.NewSMIMarginSummaryCSVReport.YYYY.MM.DD.csv.*`, cell K14 (House Margin > Margin Requirement > Total > CurrentDay) -> master column G
-- NAV / Goldman Sachs: not wired up yet - out of scope for this pass.
+- NAV (fund administrator): `TWBMF_FormPfRor_for_*.csv`, last data row's column B (Total NAV (Base)) -> master column C
+- Goldman Sachs: not wired up yet - out of scope for this pass.
 
 Both broker files reflect the **previous business day's** position but land
 in the folder the following business day morning, so the script always looks
-for yesterday's date (or Friday's, if run on a Monday).
+for yesterday's date (or Friday's, if run on a Monday). The NAV file's own
+date range and run-timestamp both shift unpredictably, so instead of
+computing an exact expected filename, the script just takes whichever file
+matching `TWBMF_FormPfRor_for_*.csv` was modified most recently, and reads
+the value from its last data row - it arrives by 7am, well before the 9am run.
 
 Each run finds the first empty row in column F starting at row 636 and writes
-both values there. It never touches any other column - dates and any
-formulas in the master sheet are expected to already be filled in ahead of
-time.
+all three values (F, G, and C) to that same row. It never touches any other
+column - dates and any formulas in the master sheet are expected to already
+be filled in ahead of time.
 
 ## Setup on the machine that will run this (must have access to both UNC
 paths and the D: drive)
