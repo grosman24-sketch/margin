@@ -45,6 +45,26 @@ def read_last_csv_row_cell(path: str, col: int) -> str:
     return rows[-1][col - 1]
 
 
+def read_csv_value_by_match(path: str, match_cols: dict, value_col: int) -> str:
+    """
+    match_cols: {1-indexed column -> expected value}. Finds the single row where
+    every one of those columns matches, and returns value_col (1-indexed) from it.
+    Used when the row number itself isn't stable, but certain columns reliably
+    label the row we want.
+    """
+    with open(path, newline="", encoding="utf-8-sig") as f:
+        rows = list(csv.reader(f))
+    matches = [
+        r for r in rows
+        if all(len(r) > c - 1 and r[c - 1] == v for c, v in match_cols.items())
+    ]
+    if not matches:
+        raise ValueError(f"No row matching {match_cols} found in {path}")
+    if len(matches) > 1:
+        raise ValueError(f"Multiple rows matched {match_cols} in {path}")
+    return matches[0][value_col - 1]
+
+
 def find_one_file(folder: str, pattern: str) -> str:
     matches = glob.glob(os.path.join(folder, pattern))
     if not matches:
@@ -86,7 +106,7 @@ def main():
 
         baml_pattern = config.BAML_FILENAME_GLOB.format(date=report_date)
         baml_path = find_one_file(config.BAML_FOLDER, baml_pattern)
-        baml_value = read_csv_cell(baml_path, config.BAML_ROW, config.BAML_COL)
+        baml_value = read_csv_value_by_match(baml_path, config.BAML_MATCH_COLS, config.BAML_VALUE_COL)
 
         nav_path = find_latest_file(config.NAV_FOLDER, config.NAV_FILENAME_GLOB)
         nav_value = read_last_csv_row_cell(nav_path, config.NAV_VALUE_COL)

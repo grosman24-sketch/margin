@@ -12,8 +12,11 @@ MS_COL = 7   # column G = House_Requirement_Current
 BAML_FOLDER = r"\\172.31.44.8\gr-jy\baml"
 # Trailing "*" because the run-time suffix at the end of the filename varies daily.
 BAML_FILENAME_GLOB = "83323.NewSMIMarginSummaryCSVReport.{date:%Y.%m.%d}.csv.*"
-BAML_ROW = 14
-BAML_COL = 11  # column K = CurrentDay (House Margin > Margin Requirement > Total)
+# The row number for this isn't stable - rows above it get added/omitted
+# depending on the account's activity that day. Match on the actual column
+# values instead: H=Category, I=Type, J=SubType.
+BAML_MATCH_COLS = {8: "House Margin", 9: "Margin Requirement", 10: "Total"}
+BAML_VALUE_COL = 11  # column K = CurrentDay
 
 # --- NAV (fund administrator) ------------------------------------------------
 NAV_FOLDER = r"\\172.31.44.8\hsv\download\Outgoing"
