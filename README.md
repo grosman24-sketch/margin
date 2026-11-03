@@ -68,6 +68,49 @@ paths and the D: drive)
    - Check "Run task as soon as possible after a scheduled start is missed"
 6. Save, then right-click the task -> **Run** to test it fires correctly.
 
+**Note:** "Run whether user is logged on or not" requires the account to have
+the "Log on as a batch job" right, which only an administrator can grant. If
+your account lacks admin rights and that right was never granted (or was
+revoked), every task of this type will register successfully but silently
+never execute - see the Startup-folder alternative below.
+
+## Alternative: Startup-folder watcher (no Task Scheduler, no admin rights needed)
+
+If Task Scheduler can't execute tasks for your account (registers fine but
+never actually runs, with no visible error, or Windows explicitly says you're
+missing "Log on as a batch job" rights), use `watcher.py` instead. It's a
+small script that launches automatically whenever you log into Windows (via
+your personal Startup folder - no special permissions needed for that) and
+sits in the background, triggering `daily_margin_update.main()` once each
+weekday at/after 9am. It tracks the last date it ran in `watcher_last_run.txt`
+(created next to it) so it won't double-run if you log in more than once.
+
+**Trade-offs versus Task Scheduler:** it only runs if you're actually logged
+into Windows (locked screen is fine, logged out or shut down is not), and if
+someone closes the `pythonw.exe` process in Task Manager, it stops working
+silently until the next login.
+
+**Setup:**
+1. Make sure `watcher.py` is in the same folder as `daily_margin_update.py`
+   and `config.py` (e.g. `D:\Scripts\daily_margin_update\`).
+2. Press `Win+R`, type `shell:startup`, press Enter - this opens your
+   personal Startup folder.
+3. Right-click inside it -> **New -> Shortcut**.
+4. For the location, use `pythonw.exe` (not `python.exe` - this suppresses
+   the console window) with the watcher script as its argument, e.g.:
+   ```
+   "C:\ProgramData\anaconda3\pythonw.exe" "D:\Scripts\daily_margin_update\watcher.py"
+   ```
+5. Name it something like "Margin Update Watcher" and finish.
+6. Right-click the new shortcut -> Properties -> set **Start in** to
+   `D:\Scripts\daily_margin_update` -> OK.
+7. **Test it now** by double-clicking the shortcut (don't wait for the next
+   login) - a `pythonw.exe` process should appear in Task Manager's Details
+   tab, with no visible window. It'll then sit idle until 9am.
+8. From now on, it starts automatically every time you log in. Confirm after
+   a real login (not just launching it manually) that it's running in Task
+   Manager.
+
 ## Failure handling
 
 If a source file is missing, unreadable, or the master workbook is locked
