@@ -39,7 +39,13 @@ def main():
         is_weekday = now.weekday() < 5
         past_run_time = (now.hour, now.minute) >= (RUN_HOUR, RUN_MINUTE)
         if is_weekday and past_run_time and read_last_run_date() != now.date():
-            job.main()
+            # job.main() calls sys.exit(1) on failure (SystemExit, not Exception) -
+            # catch everything here so one bad day can't kill this background
+            # process. daily_margin_update.py already logs the real error itself.
+            try:
+                job.main()
+            except BaseException:
+                pass
             write_last_run_date(now.date())
         time.sleep(POLL_SECONDS)
 

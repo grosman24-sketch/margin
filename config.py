@@ -2,6 +2,35 @@
 Settings for daily_margin_update.py. Edit values here, not in the main script.
 """
 
+from datetime import date
+
+# NYSE market holidays - no broker/NAV files get published on these dates,
+# so "previous business day" needs to skip them too, not just weekends.
+# MAINTENANCE: add next year's dates before each December (check nyse.com's
+# holiday calendar - a few, like Good Friday, move every year).
+MARKET_HOLIDAYS = {
+    date(2026, 1, 1),    # New Year's Day
+    date(2026, 1, 19),   # MLK Day
+    date(2026, 2, 16),   # Presidents Day
+    date(2026, 4, 3),    # Good Friday
+    date(2026, 5, 25),   # Memorial Day
+    date(2026, 6, 19),   # Juneteenth
+    date(2026, 7, 3),    # Independence Day (observed)
+    date(2026, 9, 7),    # Labor Day
+    date(2026, 11, 26),  # Thanksgiving
+    date(2026, 12, 25),  # Christmas
+    date(2027, 1, 1),    # New Year's Day
+    date(2027, 1, 18),   # MLK Day
+    date(2027, 2, 15),   # Presidents Day
+    date(2027, 3, 26),   # Good Friday
+    date(2027, 5, 31),   # Memorial Day
+    date(2027, 6, 18),   # Juneteenth (observed)
+    date(2027, 7, 5),    # Independence Day (observed)
+    date(2027, 9, 6),    # Labor Day
+    date(2027, 11, 25),  # Thanksgiving
+    date(2027, 12, 24),  # Christmas (observed)
+}
+
 # --- Morgan Stanley ---------------------------------------------------------
 MS_FOLDER = r"\\172.31.44.8\ms\download"
 MS_FILENAME_TEMPLATE = "TB-RTM054AX.{date:%Y%m%d}.csv"

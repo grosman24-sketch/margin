@@ -27,8 +27,10 @@ logging.basicConfig(
 
 
 def previous_business_day(today: datetime) -> datetime:
-    offset = {0: 3, 6: 2}.get(today.weekday(), 1)  # Mon->Fri, Sun->Fri, else back 1 day
-    return today - timedelta(days=offset)
+    candidate = today - timedelta(days=1)
+    while candidate.weekday() >= 5 or candidate.date() in config.MARKET_HOLIDAYS:
+        candidate -= timedelta(days=1)
+    return candidate
 
 
 def read_csv_cell(path: str, row: int, col: int) -> str:
