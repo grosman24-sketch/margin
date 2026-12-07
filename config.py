@@ -32,13 +32,13 @@ MARKET_HOLIDAYS = {
 }
 
 # --- Morgan Stanley ---------------------------------------------------------
-MS_FOLDER = r"\\172.31.44.8\ms\download"
+MS_FOLDER = r"\\172.31.255.142\ry\ms\download"
 MS_FILENAME_TEMPLATE = "TB-RTM054AX.{date:%Y%m%d}.csv"
 MS_ROW = 2   # spreadsheet-style, 1-indexed (row 1 = header)
 MS_COL = 7   # column G = House_Requirement_Current
 
 # --- Bank of America ---------------------------------------------------------
-BAML_FOLDER = r"\\172.31.44.8\gr-jy\baml"
+BAML_FOLDER = r"\\172.31.255.142\ry\baml"
 # Trailing "*" because the run-time suffix at the end of the filename varies daily.
 BAML_FILENAME_GLOB = "83323.NewSMIMarginSummaryCSVReport.{date:%Y.%m.%d}.csv.*"
 # The row number for this isn't stable - rows above it get added/omitted
@@ -48,7 +48,7 @@ BAML_MATCH_COLS = {8: "House Margin", 9: "Margin Requirement", 10: "Total"}
 BAML_VALUE_COL = 11  # column K = CurrentDay
 
 # --- NAV (fund administrator) ------------------------------------------------
-NAV_FOLDER = r"\\172.31.44.8\hsv\download\Outgoing"
+NAV_FOLDER = r"\\172.31.255.142\ry\hsv\download\Outgoing"
 # Both the period range and the run timestamp in the filename vary, so match
 # on the fixed prefix and always take whichever matching file is newest.
 NAV_FILENAME_GLOB = "TWBMF_FormPfRor_for_*.csv"

@@ -54,7 +54,7 @@ paths and the D: drive)
    - Name: `Daily Margin Update`
    - "Run whether user is logged on or not"
    - Configure for the OS in use, and run as a user account that has access
-     to `\\172.31.44.8\ms\download`, `\\172.31.44.8\gr-jy\baml`, and the `D:`
+     to `\\172.31.255.142\ry\ms\download`, `\\172.31.255.142\ry\baml`, and the `D:`
      drive path.
 3. **Triggers** tab -> New:
    - Begin the task: **On a schedule**, **Weekly**
